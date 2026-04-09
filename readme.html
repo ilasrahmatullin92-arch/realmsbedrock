@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>MC Realms Bot — Документация</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; background: #0f0f0f; color: #e0e0e0; line-height: 1.7; }
+  h1 { color: #5cba3c; border-bottom: 2px solid #5cba3c; padding-bottom: 10px; }
+  h2 { color: #7ecf57; margin-top: 40px; border-left: 4px solid #5cba3c; padding-left: 12px; }
+  h3 { color: #a0d880; }
+  code { background: #1e1e1e; border: 1px solid #333; padding: 2px 7px; border-radius: 4px; font-family: 'Consolas', monospace; color: #f0c060; font-size: 0.92em; }
+  pre { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 16px; overflow-x: auto; }
+  pre code { background: none; border: none; padding: 0; color: #c8e6a0; font-size: 0.9em; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  th { background: #1e3a14; color: #7ecf57; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #2a2a2a; }
+  tr:hover td { background: #1a1a1a; }
+  .badge { display: inline-block; background: #5cba3c22; border: 1px solid #5cba3c55; color: #7ecf57; padding: 2px 10px; border-radius: 12px; font-size: 0.82em; margin: 2px; }
+  .warn { background: #2a1a00; border-left: 4px solid #f0a020; padding: 12px 16px; border-radius: 4px; margin: 12px 0; color: #f0c060; }
+  .tip  { background: #001a2a; border-left: 4px solid #3090f0; padding: 12px 16px; border-radius: 4px; margin: 12px 0; color: #90c8f0; }
+  .step { display: flex; gap: 14px; align-items: flex-start; margin: 10px 0; }
+  .step-num { background: #5cba3c; color: #000; font-weight: bold; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9em; flex-shrink: 0; }
+  a { color: #7ecf57; }
+  hr { border: none; border-top: 1px solid #2a2a2a; margin: 32px 0; }
+  .env-block { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 0.9em; }
+  .env-block .key   { color: #f0c060; }
+  .env-block .val   { color: #90c8f0; }
+  .env-block .comment { color: #556; }
+</style>
+</head>
+<body>
+
+<h1>⛏ Minecraft Bedrock Realms — Telegram Bot</h1>
+
+<p>
+  <span class="badge">Node.js 18+</span>
+  <span class="badge">prismarine-realms</span>
+  <span class="badge">Telegram Bot API</span>
+  <span class="badge">MIT License</span>
+</p>
+
+<p>Бот для управления Minecraft Bedrock Realms прямо из Telegram. Полностью на inline-кнопках — никаких команд вручную. Авторизация через Xbox/Microsoft.</p>
+
+<hr>
+
+<h2>🚀 Быстрый старт</h2>
+
+<h3>1. Установка зависимостей</h3>
+<pre><code>npm install node-telegram-bot-api prismarine-realms prismarine-auth node-cron dotenv</code></pre>
+
+<h3>2. Создайте файл <code>.env</code></h3>
+<p>Создайте в папке с ботом файл с именем <code>.env</code> и вставьте содержимое:</p>
+<div class="env-block">
+  <div><span class="comment"># Токен бота от @BotFather</span></div>
+  <div><span class="key">TELEGRAM_BOT_TOKEN</span>=<span class="val">your_telegram_bot_token_here</span></div>
+  <br>
+  <div><span class="comment"># Ваш Telegram ID (узнать у @userinfobot). Через запятую для нескольких.</span></div>
+  <div><span class="comment"># Если оставить пустым — доступ у всех пользователей</span></div>
+  <div><span class="key">ADMIN_TELEGRAM_IDS</span>=<span class="val">123456789</span></div>
+  <br>
+  <div><span class="comment"># Интервал опроса онлайн-игроков в секундах (минимум 30)</span></div>
+  <div><span class="key">POLL_INTERVAL_SEC</span>=<span class="val">60</span></div>
+  <br>
+  <div><span class="comment"># Папка для токенов авторизации Microsoft</span></div>
+  <div><span class="key">AUTH_CACHE_DIR</span>=<span class="val">./auth_cache</span></div>
+  <br>
+  <div><span class="comment"># Папка для скачанных резервных копий миров</span></div>
+  <div><span class="key">BACKUPS_DIR</span>=<span class="val">./backups</span></div>
+</div>
+
+<h3>3. Запуск</h3>
+<pre><code>node bot.js</code></pre>
+
+<h3>4. Авторизация в Telegram</h3>
+<div class="step"><div class="step-num">1</div><div>Напишите боту команду <code>/auth</code></div></div>
+<div class="step"><div class="step-num">2</div><div>Бот пришлёт ссылку <code>https://microsoft.com/link</code> и код устройства</div></div>
+<div class="step"><div class="step-num">3</div><div>Откройте ссылку в браузере и введите код</div></div>
+<div class="step"><div class="step-num">4</div><div>Войдите в Microsoft/Xbox аккаунт владельца Realms</div></div>
+<div class="step"><div class="step-num">5</div><div>Бот подтвердит успех и откроет главное меню ✅</div></div>
+
+<div class="tip">💡 Токены кэшируются в <code>./auth_cache/</code> — повторная авторизация не нужна ~90 дней.</div>
+
+<hr>
+
+<h2>📋 Команды</h2>
+<p>Все основные действия выполняются через кнопки. Команды минимальны:</p>
+<table>
+  <tr><th>Команда</th><th>Описание</th></tr>
+  <tr><td><code>/menu</code> или <code>/start</code></td><td>Открыть главное меню с кнопками</td></tr>
+  <tr><td><code>/auth</code></td><td>Авторизация через Microsoft Xbox</td></tr>
+  <tr><td><code>/authstatus</code></td><td>Проверить статус авторизации</td></tr>
+  <tr><td><code>/help</code></td><td>Краткая справка</td></tr>
+</table>
+
+<hr>
+
+<h2>🎮 Возможности меню</h2>
+
+<h3>🌍 Мои реалмы</h3>
+<p>Список всех реалмов. Нажмите на реалм — откроется карточка со всеми действиями:</p>
+<table>
+  <tr><th>Кнопка</th><th>Действие</th></tr>
+  <tr><td>🟢/🔴 Открыть/Закрыть</td><td>Разрешить или запретить вход на сервер</td></tr>
+  <tr><td>☆ Избранное</td><td>Установить реалм по умолчанию (не нужно выбирать каждый раз)</td></tr>
+  <tr><td>👥 Онлайн</td><td>Кто сейчас на сервере + кнопки управления каждым игроком</td></tr>
+  <tr><td>📋 Все игроки</td><td>Полный список + ➕ Пригласить</td></tr>
+  <tr><td>💾 Бэкапы</td><td>Список резервных копий + восстановление</td></tr>
+  <tr><td>🗂 Слоты</td><td>Переключение слотов мира + скачать ZIP</td></tr>
+  <tr><td>🔔 Уведомления</td><td>Вкл/выкл уведомления о входе/выходе игроков</td></tr>
+  <tr><td>✏️ Переименовать</td><td>Изменить название реалма</td></tr>
+  <tr><td>🛡 Права по умолч.</td><td>Выбрать права для новых игроков: VISITOR / MEMBER / OPERATOR</td></tr>
+  <tr><td>💳 Подписка</td><td>Сколько дней осталось, дата окончания</td></tr>
+  <tr><td>⚠️ Сбросить реалм</td><td>Сброс с двойным подтверждением</td></tr>
+</table>
+
+<h3>👥 Управление игроком</h3>
+<p>Нажмите на любого игрока в списке — появится меню действий:</p>
+<table>
+  <tr><th>Кнопка</th><th>Действие</th></tr>
+  <tr><td>⬆️ Выдать OP / ⬇️ Снять OP</td><td>Права оператора</td></tr>
+  <tr><td>👁 VISITOR</td><td>Установить права «Наблюдатель»</td></tr>
+  <tr><td>👤 MEMBER</td><td>Установить права «Участник»</td></tr>
+  <tr><td>⭐ OPERATOR</td><td>Установить права «Оператор»</td></tr>
+  <tr><td>🦵 Выгнать</td><td>Удалить игрока с реалма</td></tr>
+  <tr><td>🔨 Забанить</td><td>Заблокировать вход</td></tr>
+  <tr><td>✅ Разбанить</td><td>Снять блокировку</td></tr>
+</table>
+
+<hr>
+
+<h2>💡 Советы</h2>
+
+<div class="tip">
+  <strong>XUID</strong> — уникальный Xbox ID игрока. Используйте кнопку «📋 Все игроки» — там отображается XUID каждого. Также можно найти на сайте <a href="https://xboxgamertag.com" target="_blank">xboxgamertag.com</a>.
+</div>
+
+<div class="tip">
+  Установите один реалм как <strong>избранный</strong> (кнопка ☆) — тогда не нужно выбирать его каждый раз при переходе в меню.
+</div>
+
+<div class="warn">
+  ⚠️ Для большинства операций (открыть/закрыть, управление игроками, бэкапы) нужен аккаунт <strong>владельца реалма</strong>. Обычные участники не имеют этих прав.
+</div>
+
+<hr>
+
+<h2>🐳 Docker</h2>
+
+<h3>Dockerfile</h3>
+<pre><code>FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY bot.js ./
+VOLUME ["/app/auth_cache", "/app/backups", "/app/data"]
+CMD ["node", "bot.js"]</code></pre>
+
+<h3>Запуск</h3>
+<pre><code>docker build -t mc-realms-bot .
+docker run -d \
+  --env-file .env \
+  -v $(pwd)/auth_cache:/app/auth_cache \
+  -v $(pwd)/backups:/app/backups \
+  -v $(pwd)/data:/app/data \
+  --restart unless-stopped \
+  --name mc-realms-bot \
+  mc-realms-bot</code></pre>
+
+<hr>
+
+<h2>📁 Структура проекта</h2>
+<pre><code>mc-realms-bot/
+├── bot.js          — основной файл бота
+├── .env            — конфигурация (создать вручную)
+├── auth_cache/     — токены Microsoft (создаётся автоматически)
+├── backups/        — скачанные ZIP-архивы миров
+└── data/
+    ├── join_subscriptions.json   — подписки на уведомления
+    └── fav_realms.json           — избранные реалмы</code></pre>
+
+<hr>
+
+<h2>⚠️ Требования</h2>
+<ul>
+  <li>Node.js 18 или новее</li>
+  <li>Аккаунт Microsoft/Xbox с активной подпиской <strong>Minecraft Realms Plus</strong></li>
+  <li>Токен Telegram-бота от <a href="https://t.me/BotFather" target="_blank">@BotFather</a></li>
+</ul>
+
+<hr>
+<p style="color:#444; font-size:0.85em; text-align:center">MIT License · prismarine-realms · node-telegram-bot-api</p>
+
+</body>
+</html>
